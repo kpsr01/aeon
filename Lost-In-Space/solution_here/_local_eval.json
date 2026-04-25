@@ -1,5 +1,5 @@
 {
-  "S_total": 0.7208964102456445,
+  "S_total": 1.2971285409229765,
   "weights": {
     "case1": 0.25,
     "case2": 0.35,
@@ -8,13 +8,13 @@
   "per_case": {
     "case1": {
       "case_id": "case1",
-      "S_orbit": 1.1869350668227525,
-      "C": 0.9876800577495986,
-      "eta_E": 0.6524895363340903,
-      "eta_T": 0.38618055555555586,
+      "S_orbit": 1.265930401953501,
+      "C": 0.9987903143682219,
+      "eta_E": 0.7846600935593876,
+      "eta_T": 0.7129861111111114,
       "Q_smear": 1.0,
-      "frames_total": 21,
-      "frames_kept": 21,
+      "frames_total": 15,
+      "frames_kept": 15,
       "frames_rejected_reason": {
         "wheel_saturation": 0,
         "smear_exceeded": 0,
@@ -22,23 +22,23 @@
         "ray_miss": 0
       },
       "debug": {
-        "dH_used_Nms": 0.06950209273318195,
+        "dH_used_Nms": 0.04306798128812249,
         "dH_budget_Nms": 0.2,
-        "T_active_s": 441.9499999999998,
+        "T_active_s": 206.64999999999975,
         "T_pass_s": 720.0,
         "aoi_area_m2": 9952257325.470507,
-        "covered_area_m2": 9829646089.959576
+        "covered_area_m2": 9940218222.780127
       }
     },
     "case2": {
       "case_id": "case2",
-      "S_orbit": 1.2118932672570186,
-      "C": 0.9913140046062053,
-      "eta_E": 0.7209368923504655,
-      "eta_T": 0.4227777777777778,
+      "S_orbit": 1.281521906852866,
+      "C": 0.9994885289007204,
+      "eta_E": 0.8374330369920042,
+      "eta_T": 0.7281944444444446,
       "Q_smear": 1.0,
-      "frames_total": 19,
-      "frames_kept": 19,
+      "frames_total": 13,
+      "frames_kept": 13,
       "frames_rejected_reason": {
         "wheel_saturation": 0,
         "smear_exceeded": 0,
@@ -46,23 +46,23 @@
         "ray_miss": 0
       },
       "debug": {
-        "dH_used_Nms": 0.05581262152990689,
+        "dH_used_Nms": 0.03251339260159917,
         "dH_budget_Nms": 0.2,
-        "T_active_s": 415.59999999999997,
+        "T_active_s": 195.69999999999993,
         "T_pass_s": 720.0,
         "aoi_area_m2": 9952257325.470507,
-        "covered_area_m2": 9865812064.18361
+        "covered_area_m2": 9947167033.475935
       }
     },
     "case3": {
       "case_id": "case3",
-      "S_orbit": 0.0,
-      "C": 0.0,
-      "eta_E": 1.0,
-      "eta_T": 1.0,
+      "S_orbit": 1.3302831825902455,
+      "C": 0.9999933031402896,
+      "eta_E": 0.9286961432567993,
+      "eta_T": 0.9811805555555556,
       "Q_smear": 1.0,
-      "frames_total": 0,
-      "frames_kept": 0,
+      "frames_total": 5,
+      "frames_kept": 5,
       "frames_rejected_reason": {
         "wheel_saturation": 0,
         "smear_exceeded": 0,
@@ -70,12 +70,12 @@
         "ray_miss": 0
       },
       "debug": {
-        "dH_used_Nms": 0.0,
+        "dH_used_Nms": 0.01426077134864014,
         "dH_budget_Nms": 0.2,
-        "T_active_s": 0.0,
+        "T_active_s": 13.549999999999955,
         "T_pass_s": 720.0,
         "aoi_area_m2": 9952257325.470507,
-        "covered_area_m2": 0.0
+        "covered_area_m2": 9952190676.599396
       }
     }
   }

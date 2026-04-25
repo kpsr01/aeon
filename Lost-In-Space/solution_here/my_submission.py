@@ -28,7 +28,7 @@ DESIGN_SLEW_RATE_DPS = 1.50
 DESIGN_SLEW_RATE_RADPS = math.radians(DESIGN_SLEW_RATE_DPS)
 
 DIRECT_POINTING_MAX_DEG = 57.5
-EDGE_POINTING_MAX_DEG = 59.85
+EDGE_POINTING_MAX_DEG = 59.5
 EDGE_SEARCH_DT_S = 0.25
 EDGE_SEARCH_HALF_WINDOW_S = 45.0
 EDGE_GRID_STEP_M = 2000.0
@@ -46,7 +46,7 @@ ROLL_REFINE_DEG = (-7.5, -5.0, -2.5, 0.0, 2.5, 5.0, 7.5)
 MAX_CENTER_CANDIDATES = 8
 MOSAIC_SPACING_FACTOR = 0.65
 MOSAIC_FALLBACK_SPACING_FACTOR = 0.65
-DIRECT_CANDIDATE_FALLBACK_LIMIT = 2000
+DIRECT_CANDIDATE_FALLBACK_LIMIT = 8000
 MIN_DIRECT_CLIP_AREA_M2 = 1.5e5
 MIN_EDGE_CLIP_AREA_M2 = 2.0e4
 EPS = 1e-9
@@ -230,6 +230,7 @@ def plan_imaging(
         )
         if not aim_points:
             return _identity_schedule(pass_duration_s, "No candidate aim points generated")
+        dynamic_max_off = min(59.5, max(57.5, geometry.centroid_min_off_deg + 2.0))
         candidates = _generate_lattice_candidates(
             states=states,
             aim_points=aim_points,
@@ -241,7 +242,7 @@ def plan_imaging(
             mode=geometry.mode,
             integration_s=integration_s,
             pass_duration_s=pass_duration_s,
-            max_off_nadir_deg=DIRECT_POINTING_MAX_DEG,
+            max_off_nadir_deg=dynamic_max_off,
         )
         if len(candidates) > DIRECT_CANDIDATE_FALLBACK_LIMIT:
             aim_points = _build_mosaic_lattice(
@@ -274,7 +275,7 @@ def plan_imaging(
                 mode=geometry.mode,
                 integration_s=integration_s,
                 pass_duration_s=pass_duration_s,
-                max_off_nadir_deg=DIRECT_POINTING_MAX_DEG,
+                max_off_nadir_deg=dynamic_max_off,
             )
             edge_notes = f"fallback_spacing={MOSAIC_FALLBACK_SPACING_FACTOR:.2f}"
 
@@ -1628,30 +1629,33 @@ def _finalize_attitude(samples: List[Tuple[float, np.ndarray]]) -> List[Dict[str
 
 
 def _off_nadir_deg(r_sat_ecef: np.ndarray, target_ecef: np.ndarray, local_up_ecef: np.ndarray) -> float:
-    los = target_ecef - r_sat_ecef
-    los_hat = _normalize(los)
-    up_hat = _normalize(local_up_ecef)
-    cos_off = float(np.dot(-los_hat, up_hat))
+    # Satellite-centric off-nadir: angle between boresight direction and satellite nadir
+    # This matches the scorer's definition in geometry.py
+    boresight = _normalize(target_ecef - r_sat_ecef)
+    sat_nadir = -r_sat_ecef / max(float(np.linalg.norm(r_sat_ecef)), 1e-12)
+    cos_off = float(np.dot(boresight, sat_nadir))
     cos_off = max(-1.0, min(1.0, cos_off))
     return math.degrees(math.acos(cos_off))
 
 
 def _off_nadir_series_deg(state_r_ecef: np.ndarray, target_ecef: np.ndarray) -> np.ndarray:
+    # Satellite-centric: boresight direction vs satellite nadir (-r_sat_hat)
     los = target_ecef[None, :] - state_r_ecef
     los_norm = np.linalg.norm(los, axis=1, keepdims=True)
-    los_hat = los / np.maximum(los_norm, 1e-12)
-    up_hat = target_ecef / max(float(np.linalg.norm(target_ecef)), 1e-12)
-    cos_off = np.sum(-los_hat * up_hat[None, :], axis=1)
+    boresight = los / np.maximum(los_norm, 1e-12)
+    sat_nadir = -state_r_ecef / np.maximum(np.linalg.norm(state_r_ecef, axis=1, keepdims=True), 1e-12)
+    cos_off = np.sum(boresight * sat_nadir, axis=1)
     cos_off = np.clip(cos_off, -1.0, 1.0)
     return np.degrees(np.arccos(cos_off))
 
 
 def _off_nadir_series_deg_to_points(r_sat_ecef: np.ndarray, point_ecef: np.ndarray) -> np.ndarray:
+    # Satellite-centric: boresight direction vs satellite nadir (-r_sat_hat)
     los = point_ecef - r_sat_ecef[None, :]
     los_norm = np.linalg.norm(los, axis=1, keepdims=True)
-    los_hat = los / np.maximum(los_norm, 1e-12)
-    up = point_ecef / np.maximum(np.linalg.norm(point_ecef, axis=1, keepdims=True), 1e-12)
-    cos_off = np.sum(-los_hat * up, axis=1)
+    boresight = los / np.maximum(los_norm, 1e-12)
+    sat_nadir = -r_sat_ecef / max(float(np.linalg.norm(r_sat_ecef)), 1e-12)
+    cos_off = np.sum(boresight * sat_nadir[None, :], axis=1)
     cos_off = np.clip(cos_off, -1.0, 1.0)
     return np.degrees(np.arccos(cos_off))
 
